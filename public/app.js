@@ -497,28 +497,31 @@ function bell() {
     audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.state === "suspended") audioCtx.resume();
     const t = audioCtx.currentTime;
-    // Compressor + volume no máximo: campainha alta e chamativa, sem estourar
+    // Compressor + volume no máximo: telefone antigo bem alto, sem estourar
     const comp = audioCtx.createDynamicsCompressor();
     comp.threshold.value = -14; comp.knee.value = 18; comp.ratio.value = 14;
     comp.attack.value = 0.002; comp.release.value = 0.18;
     const master = audioCtx.createGain();
     master.gain.value = 1.0;
     comp.connect(master).connect(audioCtx.destination);
-    // Ding-dong forte, duas vezes seguidas (cerca de 2,4 segundos)
-    [1318, 1046, 1318, 1046].forEach((freq, i) => {
-      const start = t + i * 0.55;
-      [[freq, 0.95, "triangle"], [freq * 2, 0.45, "sine"], [freq * 3, 0.18, "sine"]].forEach(([f, vol, type]) => {
+    // Telefone antigo: duas campainhas de metal batendo alternadas, rápido,
+    // em rajada longa de toque (cerca de 2,6 segundos), repetindo a cada 5s
+    const bells = [1244, 1568];
+    const strikes = 52; // uma batida a cada 50ms
+    for (let i = 0; i < strikes; i++) {
+      const start = t + i * 0.05;
+      const freq = bells[i % 2];
+      [[freq, 0.85, "triangle"], [freq * 2.02, 0.4, "sine"], [freq * 2.94, 0.2, "sine"], [freq * 4.2, 0.08, "sine"]].forEach(([f, vol, type]) => {
         const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
         osc.frequency.value = f; osc.type = type;
         gain.gain.setValueAtTime(0.0001, start);
-        gain.gain.exponentialRampToValueAtTime(vol, start + 0.015);
-        gain.gain.setValueAtTime(vol, start + 0.28);
-        gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.52);
+        gain.gain.exponentialRampToValueAtTime(vol, start + 0.004);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.09);
         osc.connect(gain).connect(comp);
-        osc.start(start); osc.stop(start + 0.55);
+        osc.start(start); osc.stop(start + 0.1);
       });
-    });
-    if (navigator.vibrate) navigator.vibrate([350, 120, 350, 120, 500]);
+    }
+    if (navigator.vibrate) navigator.vibrate([600, 150, 600, 150, 900]);
   } catch { /* sem áudio */ }
 }
 async function loadPanel() {
@@ -554,7 +557,7 @@ async function viewMerchantPanel(storeId = null) {
         <span style="flex:1"><b>${st.label}</b><br><span class="muted small">${esc(st.hint)}</span></span>
         <button class="btn small ghost" data-goto="${st.tab}">Abrir</button></li>`).join("")}</ul>
       <p style="margin:14px 0 0"><button class="btn ${soundOn ? "green" : ""}" id="sound-btn">${soundOn ? "🔔 Aviso sonoro ativado" : "Ativar aviso sonoro"}</button>
-      <span class="muted small">A campainha toca bem alto e repete a cada 5 segundos até aceitar ou cancelar o pedido novo. Deixe o volume do aparelho no máximo.</span></p>
+      <span class="muted small">O toque de telefone antigo toca bem alto e repete a cada 5 segundos até aceitar ou cancelar o pedido novo. Deixe o volume do aparelho no máximo.</span></p>
     </div>
     <div class="tabs" id="panel-tabs">
       ${[["pedidos", "Pedidos"], ["cardapio", "Cardápio"], ["cupons", "Cupons"], ["clientes", "Clientes"],
@@ -642,12 +645,32 @@ function bindOrderButtons(root) {
     const o = panel.orders.find(x => x.id === b.dataset.print);
     const area = document.createElement("div");
     area.className = "print-area";
-    area.innerHTML = `<h2>${esc(panel.store.name)}</h2><p><b>Comanda ${esc(o.code)}</b> · ${fmtDate(o.created_at)}</p>
-      <p>${esc(o.customer_name)} · ${esc(o.phone)}<br>${TYPE[o.type]}${o.address ? " · " + esc(o.address) : ""}${o.type === "table" ? " · Mesa " + esc(o.table_number) : ""}</p>
-      ${o.items.map(i => `<p>${i.qty}× ${esc(i.name)} — ${money(i.price_cents * i.qty)}${i.options.length ? "<br>" + i.options.map(x => "&nbsp;&nbsp;+ " + esc(x.name)).join("<br>") : ""}${i.notes ? "<br>Obs.: " + esc(i.notes) : ""}</p>`).join("")}
-      <p>Subtotal ${money(o.subtotal_cents)} · Entrega ${money(o.delivery_fee_cents)}${o.discount_cents ? " · Desconto −" + money(o.discount_cents) : ""}<br>
-      <b>Total ${money(o.total_cents)}</b> · ${PAYMENT[o.payment]}${o.change_for_cents ? " · troco para " + money(o.change_for_cents) : ""}</p>`;
-    document.body.appendChild(area); window.print(); area.remove();
+    area.innerHTML = `<div class="ticket">
+      <h2>${esc(panel.store.name)}</h2>
+      <p class="ticket-code">COMANDA ${esc(o.code)}</p>
+      <p>${fmtDate(o.created_at)}</p>
+      <div class="ticket-line"></div>
+      <p><b>${esc(o.customer_name)}</b> · ${esc(o.phone)}</p>
+      <p><b>${TYPE[o.type]}${o.type === "table" ? " · Mesa " + esc(o.table_number) : ""}</b>${o.address ? "<br>" + esc(o.address) + (o.neighborhood ? " (" + esc(o.neighborhood) + ")" : "") : ""}${o.scheduled_for ? "<br>Agendado: " + fmtDate(o.scheduled_for) : ""}</p>
+      <div class="ticket-line"></div>
+      ${o.items.map(i => `<div class="ticket-item"><span><b>${i.qty}× ${esc(i.name)}</b>${i.options.length ? i.options.map(x => "<br>&nbsp;&nbsp;+ " + esc(x.name)).join("") : ""}${i.notes ? "<br>&nbsp;&nbsp;Obs.: " + esc(i.notes) : ""}</span><b>${money(i.price_cents * i.qty)}</b></div>`).join("")}
+      ${o.notes ? `<p><b>Obs. do pedido:</b> ${esc(o.notes)}</p>` : ""}
+      <div class="ticket-line"></div>
+      <div class="ticket-item"><span>Subtotal</span><span>${money(o.subtotal_cents)}</span></div>
+      ${o.discount_cents ? `<div class="ticket-item"><span>Desconto</span><span>− ${money(o.discount_cents)}</span></div>` : ""}
+      <div class="ticket-item"><span>Entrega</span><span>${money(o.delivery_fee_cents)}</span></div>
+      ${o.cashback_used_cents ? `<div class="ticket-item"><span>Cashback</span><span>− ${money(o.cashback_used_cents)}</span></div>` : ""}
+      <div class="ticket-total"><span>TOTAL</span><span>${money(o.total_cents)}</span></div>
+      <p><b>${PAYMENT[o.payment]}</b>${o.payment === "cash" && o.change_for_cents ? " · troco para " + money(o.change_for_cents) : ""}</p>
+      <div class="ticket-line"></div>
+      <p class="ticket-foot">Ding Pedido — Pediu? Ding!</p>
+    </div>`;
+    document.body.appendChild(area);
+    document.body.classList.add("printing-ticket");
+    const cleanup = () => { document.body.classList.remove("printing-ticket"); area.remove(); window.removeEventListener("afterprint", cleanup); };
+    window.addEventListener("afterprint", cleanup);
+    window.print();
+    setTimeout(cleanup, 1000);
   });
 }
 function tabOrders(body) {

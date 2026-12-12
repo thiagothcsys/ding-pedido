@@ -121,5 +121,18 @@ th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertic
   .topbar,.footer,.tabs,.no-print,.cart-bar{display:none!important}
   body{background:#fff}.wrap{padding:0}
   .print-area{display:block!important}
+  /* Comanda: imprime SOMENTE o cupom, nada do painel */
+  body.printing-ticket>*:not(.print-area){display:none!important}
+  body.printing-ticket .print-area{display:block!important}
 }
 .print-area{display:none}
+@page ticket{size:80mm auto;margin:3mm}
+.ticket{page:ticket;width:72mm;max-width:100%;margin:0 auto;color:#000;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;line-height:1.45}
+.ticket h2{font-size:19px;text-align:center;margin:0 0 2px}
+.ticket p{margin:3px 0}
+.ticket-code{text-align:center;font-size:16px;font-weight:800;letter-spacing:.5px}
+.ticket p:nth-of-type(2){text-align:center}
+.ticket-line{border-top:1px dashed #000;margin:8px 0}
+.ticket-item{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
+.ticket-total{display:flex;justify-content:space-between;gap:10px;font-size:19px;font-weight:800;border-top:2px solid #000;border-bottom:2px solid #000;padding:6px 0;margin:8px 0}
+.ticket-foot{text-align:center;font-size:11px}
