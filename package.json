@@ -1,1 +1,1 @@
-{"name":"ding-pedido","private":true,"scripts":{"build":"node scripts/build.mjs","dev":"npm run build && npx wrangler pages dev dist --d1 DB=ding-pedido --port 8788","test":"node tests/e2e.mjs"},"type":"module","version":"1.0.0"}
+{"name": "ding-pedido", "private": true, "scripts": {"build": "node scripts/build.mjs", "dev": "npm run build && npx wrangler dev --d1 DB=ding-pedido --port 8788", "test": "node tests/e2e.mjs"}, "type": "module", "version": "1.0.0"}

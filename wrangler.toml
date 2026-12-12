@@ -1,7 +1,11 @@
 name = "ding-pedido"
+main = "public/_worker.js"
 compatibility_date = "2026-12-01"
-pages_build_output_dir = "dist"
+
+[assets]
+directory = "dist"
+binding = "ASSETS"
 
 # No painel da Cloudflare, ligue o binding DB ao banco D1 "ding-pedido"
 # (Settings > Bindings > D1 database). Para desenvolvimento local:
-#   npx wrangler pages dev dist --d1 DB=ding-pedido
+#   npx wrangler dev --d1 DB=ding-pedido

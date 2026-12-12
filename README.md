@@ -1,4 +1,4 @@
-# Ding Pedido — Pediu? Ding! (Cloudflare Pages + D1)
+# Ding Pedido — Pediu? Ding! (Cloudflare Workers + D1)
 
 Plataforma de delivery para vender a restaurantes, sem comissão por pedido:
 
@@ -21,7 +21,7 @@ integração com iFood.
 
 ## Como funciona por dentro
 
-- **Cloudflare Pages** serve o site e o servidor (`public/_worker.js`).
+- **Cloudflare Workers** serve o site (arquivos em `dist/`) e o servidor (`public/_worker.js`).
 - **Banco D1** ligado pelo binding chamado **`DB`**. As tabelas são criadas
   sozinhas na primeira abertura — **não cole SQL no Console do D1**.
 - Login de dono e lojista com e-mail e senha (hash PBKDF2 com salt no
@@ -49,19 +49,20 @@ integração com iFood.
    dentro dela). **Não** suba a pasta pai, **não** suba o ZIP fechado e
    não suba `node_modules` nem `dist` se eles existirem na sua cópia.
 
-### 3. Criar o projeto no Cloudflare Pages
+### 3. Criar o projeto na Cloudflare (Workers Builds)
 
-1. Na Cloudflare, abra **Workers & Pages → Create → Pages →
-   Connect to Git** (se aparecer a tela nova, use **Continue to Pages**).
+1. Na Cloudflare, abra **Workers & Pages → Create application →
+   From Git repository → Continue with GitHub**.
 2. Escolha o repositório `ding-pedido`.
 3. Configure exatamente assim:
+   - **Project name:** `ding-pedido`
    - **Build command:** `npm run build`
-   - **Build output directory:** `dist`
-4. Clique em **Save and Deploy** e espere o primeiro deploy terminar.
+   - **Deploy command:** `npx wrangler deploy`
+4. Clique em **Deploy** e espere o primeiro deploy terminar.
 
 ### 4. Ligar o banco D1 ao site
 
-1. No projeto Pages criado, abra **Settings → Bindings → Add →
+1. No projeto criado, abra **Settings → Bindings → Add →
    D1 database**.
 2. **Variable name:** `DB` — exatamente assim, maiúsculo.
 3. **D1 database:** selecione `ding-pedido` e salve.
@@ -93,7 +94,7 @@ integração com iFood.
 
 ### 6. Domínio próprio (opcional)
 
-Em **Settings → Domains** do projeto Pages dá para ligar um domínio seu
+Em **Settings → Domains & Routes** do projeto dá para ligar um domínio seu
 (ex.: `dingpedido.com.br`, se você registrar). Os links e QR Codes passam
 a usar o endereço novo automaticamente — gere os QR Codes de novo depois
 da troca. Antes de investir na marca, confira a disponibilidade do
@@ -131,7 +132,7 @@ domínio e a marca no INPI.
 ```bash
 npm install
 npm run build
-npx wrangler pages dev dist --d1 DB=ding-pedido --port 8788
+npx wrangler dev --d1 DB=ding-pedido --port 8788
 # abra http://localhost:8788
 npm test   # 46 verificações de ponta a ponta com D1 emulado
 ```
