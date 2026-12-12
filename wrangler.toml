@@ -9,3 +9,8 @@ binding = "ASSETS"
 # No painel da Cloudflare, ligue o binding DB ao banco D1 "ding-pedido"
 # (Settings > Bindings > D1 database). Para desenvolvimento local:
 #   npx wrangler dev --d1 DB=ding-pedido
+
+[[d1_databases]]
+binding = "DB"
+database_name = "ding-pedido"
+database_id = "2aa6df92-659f-4bd4-b46c-9d70e100352c"
