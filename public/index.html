@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ding Pedido — Pediu? Ding!</title>
+<meta name="description" content="Cardápio digital, pedidos e painel com aviso sonoro para o seu restaurante vender sem pagar comissão por pedido. Essencial R$ 149/mês, Completo R$ 249/mês, 7 dias grátis sem cartão.">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<meta property="og:title" content="Ding Pedido — Pediu? Ding!">
+<meta property="og:description" content="Planos para o seu restaurante vender sem pagar comissão por pedido. 7 dias grátis, sem cartão.">
+<meta property="og:image" content="/brand/ding-pedido-og.png">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/" data-link>
+    <img src="/brand/ding-pedido-simbolo.svg" alt="Ding Pedido" width="40" height="40">
+    <span class="brand-text"><b>Ding <i>Pedido</i></b><small>Pediu? Ding!</small></span>
+  </a>
+  <nav class="topnav">
+    <a href="/" data-link>Início</a>
+    <a href="/meu-pedido" data-link>Meu Pedido</a>
+    <a href="/lojista" data-link>Lojista</a>
+    <a href="/dono" data-link>Dono</a>
+  </nav>
+</header>
+<main id="app" class="wrap"><p class="muted center">Carregando…</p></main>
+<footer class="footer">
+  <img src="/brand/ding-pedido-simbolo.svg" alt="" width="28" height="28">
+  <span><b>Ding Pedido</b> — Pediu? Ding! · Essencial R$ 149/mês · Completo R$ 249/mês · 7 dias grátis, sem cartão</span>
+</footer>
+<div id="toast" class="toast" hidden></div>
+<div id="modal-root"></div>
+<script src="/qrcode.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

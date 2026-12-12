@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Ding Pedido">
+  <title>Ding Pedido</title>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="#dc2626"/>
+  <path d="M32 14c-8 0-13 6-13 14v7l-4 8h34l-4-8v-7c0-8-5-14-13-14z" fill="#ffffff"/>
+  <circle cx="32" cy="49" r="4.5" fill="#f59e0b"/>
+  <path d="M14 18c-2.5 3-4 6.5-4 10M50 18c2.5 3 4 6.5 4 10" stroke="#fbbf24" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+</svg>
