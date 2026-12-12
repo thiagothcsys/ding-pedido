@@ -495,17 +495,30 @@ let soundOn = false, audioCtx = null, lastNewCount = 0;
 function bell() {
   try {
     audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
     const t = audioCtx.currentTime;
-    [880, 1174].forEach((freq, i) => {
-      const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-      osc.frequency.value = freq; osc.type = "sine";
-      gain.gain.setValueAtTime(0.0001, t + i * 0.22);
-      gain.gain.exponentialRampToValueAtTime(0.5, t + i * 0.22 + 0.03);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.22 + 0.5);
-      osc.connect(gain).connect(audioCtx.destination);
-      osc.start(t + i * 0.22); osc.stop(t + i * 0.22 + 0.55);
+    // Compressor + volume no máximo: campainha alta e chamativa, sem estourar
+    const comp = audioCtx.createDynamicsCompressor();
+    comp.threshold.value = -14; comp.knee.value = 18; comp.ratio.value = 14;
+    comp.attack.value = 0.002; comp.release.value = 0.18;
+    const master = audioCtx.createGain();
+    master.gain.value = 1.0;
+    comp.connect(master).connect(audioCtx.destination);
+    // Ding-dong forte, duas vezes seguidas (cerca de 2,4 segundos)
+    [1318, 1046, 1318, 1046].forEach((freq, i) => {
+      const start = t + i * 0.55;
+      [[freq, 0.95, "triangle"], [freq * 2, 0.45, "sine"], [freq * 3, 0.18, "sine"]].forEach(([f, vol, type]) => {
+        const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+        osc.frequency.value = f; osc.type = type;
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.exponentialRampToValueAtTime(vol, start + 0.015);
+        gain.gain.setValueAtTime(vol, start + 0.28);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.52);
+        osc.connect(gain).connect(comp);
+        osc.start(start); osc.stop(start + 0.55);
+      });
     });
-    if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+    if (navigator.vibrate) navigator.vibrate([350, 120, 350, 120, 500]);
   } catch { /* sem áudio */ }
 }
 async function loadPanel() {
@@ -541,7 +554,7 @@ async function viewMerchantPanel(storeId = null) {
         <span style="flex:1"><b>${st.label}</b><br><span class="muted small">${esc(st.hint)}</span></span>
         <button class="btn small ghost" data-goto="${st.tab}">Abrir</button></li>`).join("")}</ul>
       <p style="margin:14px 0 0"><button class="btn ${soundOn ? "green" : ""}" id="sound-btn">${soundOn ? "🔔 Aviso sonoro ativado" : "Ativar aviso sonoro"}</button>
-      <span class="muted small">A campainha repete a cada 5 segundos até aceitar ou cancelar o pedido novo.</span></p>
+      <span class="muted small">A campainha toca bem alto e repete a cada 5 segundos até aceitar ou cancelar o pedido novo. Deixe o volume do aparelho no máximo.</span></p>
     </div>
     <div class="tabs" id="panel-tabs">
       ${[["pedidos", "Pedidos"], ["cardapio", "Cardápio"], ["cupons", "Cupons"], ["clientes", "Clientes"],
